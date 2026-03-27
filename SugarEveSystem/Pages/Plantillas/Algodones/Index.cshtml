@@ -1,0 +1,6 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Estacion de Algodones – Detalles";
+}
+@await Html.PartialAsync("_ServicioTablero", (Model.Servicios, Model.Cotizaciones, Model.ProximosEventos, Model.Titulo, "fas fa-cloud", Model.Descripcion, Model.Tipo))

@@ -1,0 +1,75 @@
+@page
+@model SugarEveSystem.Pages.Inventario.Mobiliario.CrearModel
+@{
+    ViewData["Title"] = "Agregar Mobiliario";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-pink text-white p-4 rounded-top-4">
+                <h3 class="mb-0"><i class="fas fa-plus-circle me-2"></i> Nuevo Mobiliario</h3>
+            </div>
+            <div class="card-body p-4">
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert alert-danger">@Model.ErrorMessage</div>
+                }
+
+                <form method="post" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Código</label>
+                            <input asp-for="MobItem.Codigo" class="form-control rounded-3" placeholder="MOB-001" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Material</label>
+                            <input asp-for="MobDetalle.Material" class="form-control rounded-3" placeholder="Ej: Madera, Metal, Acrílico" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Descripción</label>
+                            <textarea asp-for="MobItem.Descripcion" class="form-control rounded-3" rows="2" placeholder="Descripción del mueble o estructura"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Dimensiones</label>
+                            <input asp-for="MobDetalle.Dimensiones" class="form-control rounded-3" placeholder="Ej: 120x80x75 cm" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Estilo</label>
+                            <input asp-for="MobDetalle.Estilo" class="form-control rounded-3" placeholder="Ej: Vintage, Minimalista, Industrial" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Cantidad</label>
+                            <input asp-for="MobItem.Cantidad" type="number" class="form-control rounded-3" min="0" />
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold">Icono Representativo</label>
+                            <select asp-for="MobItem.Icono" class="form-select rounded-3">
+                                <option value="fas fa-couch">Couch / Sofá</option>
+                                <option value="fas fa-chair">Silla</option>
+                                <option value="fas fa-table">Mesa</option>
+                                <option value="fas fa-box">Caja / Estructura</option>
+                                <option value="fas fa-door-open">Puerta / Mampara</option>
+                                <option value="fas fa-lightbulb">Iluminación</option>
+                                <option value="fas fa-columns">Columnas</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Imagen (Opcional si usas icono)</label>
+                            <input type="file" name="ImagenUpload" class="form-control rounded-3" accept="image/*" />
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-pink px-4 py-2 rounded-pill fw-bold">
+                            <i class="fas fa-save me-2"></i> Guardar Mobiliario
+                        </button>
+                        <a asp-page="./Index" class="btn btn-outline-secondary px-4 py-2 rounded-pill fw-bold">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

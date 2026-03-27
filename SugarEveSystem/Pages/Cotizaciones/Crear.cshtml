@@ -1,0 +1,137 @@
+@page
+@model SugarEveSystem.Pages.Cotizaciones.CrearModel
+@{
+    ViewData["Title"] = "Nueva Cotizacion";
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h2 class="text-primary fw-bold"><i class="fas fa-plus-circle me-2"></i> Nueva Cotizacion</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-page="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i> Volver a Cotizaciones</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm w-75 mx-auto">
+    <div class="card-header bg-primary text-dark fw-bold">
+        Datos de la Cotizacion
+    </div>
+    <div class="card-body bg-white rounded-bottom">
+        
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">@Model.ErrorMessage</div>
+        }
+
+        <form method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label asp-for="Cotizacion.NombreCliente" class="form-label text-primary fw-bold">Nombre del Cliente</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-primary"><i class="fas fa-user"></i></span>
+                    <input asp-for="Cotizacion.NombreCliente" class="form-control" placeholder="Escriba el nombre del cliente..." required />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Cotizacion.Telefono1" class="form-label text-primary fw-bold">Teléfono 1</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-primary"><i class="fas fa-phone"></i></span>
+                        <input asp-for="Cotizacion.Telefono1" class="form-control" placeholder="Teléfono principal..." />
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Cotizacion.Telefono2" class="form-label text-primary fw-bold">Teléfono 2</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-primary"><i class="fas fa-phone-alt"></i></span>
+                        <input asp-for="Cotizacion.Telefono2" class="form-control" placeholder="Teléfono secundario..." />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Cotizacion.Evento" class="form-label text-primary fw-bold">Tipo de Evento</label>
+                    <select asp-for="Cotizacion.Evento" class="form-select" required>
+                        <option value="">Seleccione el evento...</option>
+                        <option value="Boda">Boda</option>
+                        <option value="XV Anos">XV Anos</option>
+                        <option value="Bautizo">Bautizo</option>
+                        <option value="Primera Comunion">Primera Comunion</option>
+                        <option value="Cumpleanos">Cumpleanos</option>
+                        <option value="Evento Corporativo">Evento Corporativo</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-primary fw-bold">Servicios Cotizados</label>
+                    <div class="row g-2">
+                        @foreach(var serv in Model.ListaServicios)
+                        {
+                            <div class="col-md-6">
+                                <div class="form-check border rounded p-2 ps-4" style="background-color: #fce4ec; border-color: #f8bbd0 !important;">
+                                    <input class="form-check-input" type="checkbox" name="ServiciosSeleccionados" value="@serv.Id" id="serv_@serv.Id"
+                                           @(Model.ServiciosSeleccionados != null && Model.ServiciosSeleccionados.Contains(serv.Id) ? "checked" : "")>
+                                    <label class="form-check-label ms-1 w-100 fw-bold" for="serv_@serv.Id" style="cursor: pointer; font-size: 0.85rem; color: #ad1457;">
+                                        <i class="@serv.Icono me-2" style="color: #e91e8c;"></i>@serv.Nombre
+                                    </label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Cotizacion.FechaEvento" class="form-label text-primary fw-bold">Fecha del Evento</label>
+                    <input asp-for="Cotizacion.FechaEvento" class="form-control" type="date" required />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Cotizacion.Monto" class="form-label text-primary fw-bold">Monto Cotizado (MXN)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-primary">$</span>
+                        <input asp-for="Cotizacion.Monto" class="form-control" type="number" step="0.01" min="0" required />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Cotizacion.Extras" class="form-label text-primary fw-bold">Extras (Descripción)</label>
+                    <textarea asp-for="Cotizacion.Extras" class="form-control" rows="2" placeholder="Describa los extras..."></textarea>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Cotizacion.CostoExtras" class="form-label text-primary fw-bold">Costo Extras (MXN)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-primary">$</span>
+                        <input asp-for="Cotizacion.CostoExtras" class="form-control" type="number" step="0.01" min="0" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ImagenUpload" class="form-label text-primary fw-bold">Imagen de Referencia</label>
+                <input asp-for="ImagenUpload" type="file" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Cotizacion.Estado" class="form-label text-primary fw-bold">Estado Inicial</label>
+                    <select asp-for="Cotizacion.Estado" class="form-select" required>
+                        <option value="Pendiente" selected>Pendiente (Por confirmar)</option>
+                        <option value="Confirmado">Confirmado (Anticipo pagado)</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary btn-lg w-50">Guardar Cotizacion <i class="fas fa-save ms-2"></i></button>
+            </div>
+        </form>
+    </div>
+</div>

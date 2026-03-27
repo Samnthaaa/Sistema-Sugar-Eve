@@ -1,0 +1,122 @@
+@page
+@model SugarEveSystem.Pages.Inventario.IndexModel
+@{
+    ViewData["Title"] = "Módulo de Inventario";
+}
+
+<div class="mb-4">
+    <h2 class="text-primary fw-bold"><i class="fas fa-boxes me-2"></i> Módulo de Inventario</h2>
+    <p class="text-muted">Selecciona la categoría de inventario que deseas administrar.</p>
+</div>
+
+<div class="row g-4 mb-5">
+    <!-- Card Globos -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
+            <div class="card-body text-center p-5">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-pink-light text-pink rounded-circle" style="width: 80px; height: 80px;">
+                        <i class="fas fa-certificate fa-2x"></i>
+                    </div>
+                </div>
+                <h4 class="card-title fw-bold text-dark mb-3">Globos</h4>
+                <p class="card-text text-muted mb-4">Administra el inventario de globos por color, tamaño y marca.</p>
+                <a asp-page="/Inventario/Globos/Index" class="btn btn-outline-pink w-100 rounded-pill fw-medium">
+                    Gestionar Globos <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Bases -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
+            <div class="card-body text-center p-5">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-pink-light text-pink rounded-circle" style="width: 80px; height: 80px;">
+                        <i class="fas fa-cubes fa-2x"></i>
+                    </div>
+                </div>
+                <h4 class="card-title fw-bold text-dark mb-3">Bases y Estructuras</h4>
+                <p class="card-text text-muted mb-4">Gestiona las bases, mamparas y estructuras por material y forma.</p>
+                <a asp-page="/Inventario/Bases/Index" class="btn btn-outline-pink w-100 rounded-pill fw-medium">
+                    Gestionar Bases <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Flores -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
+            <div class="card-body text-center p-5">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-pink-light text-pink rounded-circle" style="width: 80px; height: 80px;">
+                        <i class="fas fa-leaf fa-2x"></i>
+                    </div>
+                </div>
+                <h4 class="card-title fw-bold text-dark mb-3">Flores</h4>
+                <p class="card-text text-muted mb-4">Control de flores naturales y artificiales por variedad y color.</p>
+                <a asp-page="/Inventario/Flores/Index" class="btn btn-outline-pink w-100 rounded-pill fw-medium">
+                    Gestionar Flores <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Mobiliario -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
+            <div class="card-body text-center p-5">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-pink-light text-pink rounded-circle" style="width: 80px; height: 80px;">
+                        <i class="fas fa-couch fa-2x"></i>
+                    </div>
+                </div>
+                <h4 class="card-title fw-bold text-dark mb-3">Mobiliario</h4>
+                <p class="card-text text-muted mb-4">Gestión de mesas, sillas y muebles auxiliares para eventos.</p>
+                <a asp-page="/Inventario/Mobiliario/Index" class="btn btn-outline-pink w-100 rounded-pill fw-medium">
+                    Gestionar Mobiliario <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Insumos -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm hover-shadow transition-all">
+            <div class="card-body text-center p-5">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-pink-light text-pink rounded-circle" style="width: 80px; height: 80px;">
+                        <i class="fas fa-dolly fa-2x"></i>
+                    </div>
+                </div>
+                <h4 class="card-title fw-bold text-dark mb-3">Insumos</h4>
+                <p class="card-text text-muted mb-4">Inventario de consumibles, papelería y artículos de oficina.</p>
+                <a asp-page="/Inventario/Insumos/Index" class="btn btn-outline-pink w-100 rounded-pill fw-medium">
+                    Gestionar Insumos <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --pink: #e91e8c;
+        --pink-light: #fce4ec;
+        --pink-dark: #ad1457;
+    }
+    .text-pink { color: var(--pink); }
+    .bg-pink-light { background-color: var(--pink-light); }
+    .btn-outline-pink { border-color: var(--pink); color: var(--pink); }
+    .btn-outline-pink:hover { background-color: var(--pink); color: white; }
+
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+    .transition-all {
+        transition: all .3s ease-in-out;
+    }
+</style>

@@ -1,0 +1,116 @@
+@page
+@model SugarEveSystem.Pages.Inventario.Globos.EditarModel
+@{
+    ViewData["Title"] = "Editar Globo";
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h2 class="text-pink fw-bold"><i class="fas fa-edit me-2"></i> Editar Globo</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-page="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i> Volver a Globos</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm w-75 mx-auto">
+    <div class="card-header bg-pink text-white fw-bold">
+        Actualizar Datos del Globo
+    </div>
+    <div class="card-body bg-white rounded-bottom">
+        
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">@Model.ErrorMessage</div>
+        }
+
+        <form method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="BaseItem.Id" />
+            <input type="hidden" asp-for="BaseItem.Tipo" />
+            <input type="hidden" asp-for="BaseItem.Foto" />
+            <input type="hidden" asp-for="GloboDetalle.IdInventario" />
+
+            <h5 class="text-pink border-bottom pb-2">Datos Generales</h5>
+            <div class="row align-items-center mb-3">
+                <div class="col-md-3 text-center">
+                    @if (!string.IsNullOrEmpty(Model.BaseItem.Foto))
+                    {
+                        <img src="@Model.BaseItem.Foto" alt="Foto Actual" class="img-thumbnail shadow-sm mb-2" style="max-height: 120px;" />
+                        <p class="small text-muted mb-0">Imagen Actual</p>
+                    }
+                    else
+                    {
+                        <div class="img-thumbnail d-flex align-items-center justify-content-center bg-light mb-2 mx-auto" style="height: 120px; width: 120px;">
+                            <i class="fas fa-image fa-3x text-muted opacity-25"></i>
+                        </div>
+                        <p class="small text-muted mb-0">Sin imagen</p>
+                    }
+                </div>
+                <div class="col-md-9">
+                    <div class="mb-3">
+                        <label asp-for="BaseItem.Codigo" class="form-label text-pink fw-bold">Codigo Unico/Barras</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-pink"><i class="fas fa-barcode"></i></span>
+                            <input asp-for="BaseItem.Codigo" class="form-control" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BaseItem.Descripcion" class="form-label text-pink fw-bold">Descripcion General</label>
+                        <input asp-for="BaseItem.Descripcion" class="form-control" required />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BaseItem.Cantidad" class="form-label text-pink fw-bold">Cantidad Disponible</label>
+                    <input asp-for="BaseItem.Cantidad" class="form-control" type="number" min="0" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ImagenUpload" class="form-label text-pink fw-bold">Cambiar Fotografia (PC/Tablet)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-pink"><i class="fas fa-camera"></i></span>
+                        <input asp-for="ImagenUpload" class="form-control" type="file" accept="image/*" />
+                    </div>
+                    <small class="text-muted">Si seleccionas una nueva, reemplazará a la anterior.</small>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BaseItem.Icono" class="form-label text-pink fw-bold">Icono (Si no hay foto)</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-pink"><i class="fas fa-icons"></i></span>
+                    <select asp-for="BaseItem.Icono" class="form-select">
+                        <option value="fas fa-certificate">Círculo / Globo</option>
+                        <option value="fas fa-bullseye">Diana / Globo Redondo</option>
+                        <option value="fas fa-star">Estrella</option>
+                        <option value="fas fa-heart">Corazón</option>
+                        <option value="fas fa-cloud">Nube / Agrupación</option>
+                    </select>
+                </div>
+            </div>
+
+            <h5 class="text-pink border-bottom pb-2 mt-4">Detalles del Globo</h5>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="GloboDetalle.Color" class="form-label text-pink fw-bold">Color</label>
+                    <input asp-for="GloboDetalle.Color" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="GloboDetalle.Tamano" class="form-label text-pink fw-bold">Tamaño</label>
+                    <input asp-for="GloboDetalle.Tamano" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="GloboDetalle.Marca" class="form-label text-pink fw-bold">Marca</label>
+                    <input asp-for="GloboDetalle.Marca" class="form-control" />
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-pink btn-lg w-50 fw-bold">Guardar Cambios <i class="fas fa-save ms-2"></i></button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,201 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard-header mb-4 p-4 rounded-4 border bg-white shadow-sm" style="position: relative; overflow: hidden;">
+    <div class="row align-items-center">
+        <div class="col-md-9">
+            <h2 class="h4 fw-normal mb-0 italic-phrase text-dark" style="font-style: italic !important;">
+                "@Model.FraseMotivacional"
+            </h2>
+        </div>
+        <div class="col-md-3 text-md-end mt-3 mt-md-0">
+            <div class="d-inline-flex align-items-center gap-3 py-2 px-3 border rounded-3 bg-light">
+                <div class="display-6 fw-bold text-dark lh-1">@DateTime.Today.ToString("dd")</div>
+                <div class="text-start border-start ps-3 border-secondary border-opacity-25">
+                    <div class="small fw-bold text-uppercase text-pink">@DateTime.Today.ToString("MMMM")</div>
+                    <div class="small text-muted fw-medium">@DateTime.Today.ToString("yyyy")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <!-- Stats Cards -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden stat-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="icon-shape bg-pink-light text-pink rounded-3 p-3">
+                        <i class="fas fa-calendar-check fa-lg"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-1">@Model.TotalEventesMes</h3>
+                <p class="text-muted small mb-0 font-weight-bold">Eventos del Mes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden stat-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="icon-shape bg-success bg-opacity-10 text-success rounded-3 p-3">
+                        <i class="fas fa-check-double fa-lg"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-1">@Model.TotalConfirmadas</h3>
+                <p class="text-muted small mb-0 font-weight-bold">Cotizaciones Cerradas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden stat-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="icon-shape bg-warning bg-opacity-10 text-warning rounded-3 p-3">
+                        <i class="fas fa-clock fa-lg"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-1">@Model.TotalPendientes</h3>
+                <p class="text-muted small mb-0 font-weight-bold">Seguimientos Pendientes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden stat-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="icon-shape bg-info bg-opacity-10 text-info rounded-3 p-3">
+                        <i class="fas fa-sack-dollar fa-lg"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-1">$@Model.GananciasMes.ToString("N0")</h3>
+                <p class="text-muted small mb-0 font-weight-bold">Ingresos del Mes (Confirmados)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Upcoming Events Agenda -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-0 py-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark">
+                    <i class="fas fa-list-ul me-2 text-pink"></i>Próximos Eventos Confirmados
+                </h5>
+                <a asp-page="/Cotizaciones/Index" class="btn btn-sm btn-outline-pink rounded-pill">Ver todos</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.AlertasProximas.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-day fa-3x text-muted opacity-25 mb-3"></i>
+                        <p class="text-muted">No hay eventos confirmados para los próximos 7 días.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="agenda-list">
+                        @foreach (var coti in Model.AlertasProximas)
+                        {
+                            <div class="agenda-item p-4 d-flex align-items-center border-bottom hover-light transition-all">
+                                <div class="me-4 text-center" style="width: 50px;">
+                                    <div class="small fw-bold text-uppercase @(coti.EsUrgente ? "text-danger" : "text-pink")">@coti.FechaEvento?.ToString("MMM")</div>
+                                    <div class="fs-3 fw-bold @(coti.EsUrgente ? "text-danger" : "text-dark") lh-1">@coti.FechaEvento?.ToString("dd")</div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <h6 class="fw-bold mb-0 text-dark">@coti.NombreCliente</h6>
+                                        <span class="badge @(coti.EsUrgente ? "bg-danger" : "bg-warning text-dark") rounded-pill">
+                                            @if(coti.EsUrgente) { <i class="fas fa-bolt me-1"></i> } @coti.DiasRestantes días faltan
+                                        </span>
+                                    </div>
+                                    <p class="small text-muted mb-0 mt-1">
+                                        <i class="fas fa-gift me-1"></i> @coti.Evento 
+                                        <span class="mx-2">|</span>
+                                        <i class="fas fa-tag me-1"></i> @(coti.Servicio?.Nombre ?? "Servicio General")
+                                    </p>
+                                </div>
+                                <div class="ms-3">
+                                    <a asp-page="/Cotizaciones/VerChecklists" asp-route-id="@coti.Id" class="btn btn-icon-pink active-btn shadow-sm">
+                                        <i class="fas fa-clipboard-check"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Access / Missing Data -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4 text-dark"><i class="fas fa-tools me-2 text-pink"></i>Accesos Rápidos</h5>
+                <div class="d-grid gap-3">
+                    <a asp-page="/Cotizaciones/Crear" class="btn btn-pink-gradient py-3 rounded-3 fw-bold text-white shadow-sm border-0">
+                        <i class="fas fa-plus-circle me-2"></i>Nueva Cotización
+                    </a>
+                    <a asp-page="/Inventario/Index" class="btn btn-light py-3 rounded-3 fw-bold text-dark border shadow-sm">
+                        <i class="fas fa-boxes me-2 text-pink"></i>Gestionar Inventario
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4" style="background-color: #fce4ec;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-pink mb-3"><i class="fas fa-lightbulb me-2"></i>Tip del Día</h6>
+                <p class="small text-dark opacity-75 mb-0">Recuerda revisar el inventario de globos antes de cada fin de semana para evitar faltantes en montajes urgentes.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --pink: #e91e8c;
+        --pink-light: #fce4ec;
+        --pink-dark: #ad1457;
+    }
+    
+    .bg-pink-light { background-color: var(--pink-light); }
+    .bg-pink-dark { background-color: var(--pink-dark); }
+    .text-pink { color: var(--pink); }
+    .italic-phrase { font-style: italic; font-family: 'Inter', sans-serif; letter-spacing: -0.5px; line-height: 1.2; }
+    
+    .date-card { border: none; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+    .btn-outline-pink { border-color: var(--pink); color: var(--pink); }
+    .btn-outline-pink:hover { background-color: var(--pink); color: white; }
+    
+    .backdrop-blur { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    
+    .stat-card { transition: transform 0.3s ease; border: 1px solid rgba(233, 30, 140, 0.05) !important; }
+    .stat-card:hover { transform: translateY(-5px); }
+    
+    .agenda-item:hover { background-color: #fdf2f7; }
+    .transition-all { transition: all 0.2s ease; }
+    
+    .btn-icon-pink { 
+        width: 40px; height: 40px; border-radius: 10px; 
+        display: flex; align-items: center; justify-content: center;
+        background-color: var(--pink-light); color: var(--pink);
+        text-decoration: none; border: none;
+    }
+    .btn-icon-pink:hover { background-color: var(--pink); color: white; }
+    
+    .btn-pink-gradient {
+        background: linear-gradient(90deg, var(--sugar-primary-light), var(--pink));
+        transition: opacity 0.2s;
+    }
+    .btn-pink-gradient:hover { opacity: 0.9; color: white; }
+
+    .agenda-list { max-height: 500px; overflow-y: auto; }
+</style>
+

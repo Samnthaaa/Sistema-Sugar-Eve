@@ -1,0 +1,6 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Estacion de Palomitas – Detalles";
+}
+@await Html.PartialAsync("_ServicioTablero", (Model.Servicios, Model.Cotizaciones, Model.ProximosEventos, "Estacion de Palomitas", "fas fa-bowl-rice", "Carrito de palomitas calientes, dulces y saladas.", "Palomitas"))

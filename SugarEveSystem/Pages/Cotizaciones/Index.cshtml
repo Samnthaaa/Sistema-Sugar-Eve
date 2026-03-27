@@ -1,0 +1,231 @@
+@page
+@model SugarEveSystem.Pages.Cotizaciones.IndexModel
+@{
+    ViewData["Title"] = "Cotizaciones";
+    // Get services from DB context? better to just rely on the ones found in results or a list from model
+}
+
+
+@* ===== ENCABEZADO ===== *@
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold mb-0 text-pink">
+            <i class="fas fa-file-invoice-dollar me-2"></i>
+            Cotizaciones
+        </h2>
+        <p class="text-muted small mb-0">
+            @Model.CotizacionesFiltradas.Count de @Model.Cotizaciones.Count cotizaciones mostradas
+        </p>
+    </div>
+    <a asp-page="Crear" class="btn btn-pink fw-bold px-4 py-2" style="border-radius: 10px;">
+        <i class="fas fa-plus me-2"></i> Nueva Cotización
+    </a>
+</div>
+
+@* ===== BUSCADOR Y FILTROS ===== *@
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 14px;">
+    <div class="card-body bg-white p-4" style="border-radius: 14px;">
+        <form method="get" id="formBusqueda">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold text-muted">
+                        <i class="fas fa-search me-1"></i> Buscar
+                    </label>
+                    <input type="text" name="Busqueda" value="@Model.Busqueda"
+                           class="form-control" placeholder="Nombre, evento, detalles..."
+                           style="border-radius: 10px; border-color: #f8bbd0;"
+                           oninput="document.getElementById('formBusqueda').submit()">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted">
+                        <i class="fas fa-concierge-bell me-1"></i> Servicio
+                    </label>
+                    <select name="FiltroServicio" class="form-select" style="border-radius:10px; border-color:#f8bbd0;"
+                            onchange="this.form.submit()">
+                        <option value="">Todos los servicios</option>
+                        @foreach (var s in Model.Cotizaciones.SelectMany(c => c.Detalles).Select(d => d.Servicio?.Nombre).Where(n => !string.IsNullOrEmpty(n)).Distinct().OrderBy(n => n))
+                        {
+                            <option value="@s" selected="@(Model.FiltroServicio == s ? "selected" : null)">
+                                @s
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold text-muted">
+                        <i class="fas fa-filter me-1"></i> Estado
+                    </label>
+                    <select name="FiltroEstado" class="form-select" style="border-radius:10px; border-color:#f8bbd0;"
+                            onchange="this.form.submit()">
+                        <option value="">Todos</option>
+                        <option value="Confirmado" selected="@(Model.FiltroEstado == "Confirmado" ? "selected" : null)">Confirmado</option>
+                        <option value="Pendiente" selected="@(Model.FiltroEstado == "Pendiente" ? "selected" : null)">Pendiente</option>
+                        <option value="Cancelado" selected="@(Model.FiltroEstado == "Cancelado" ? "selected" : null)">Cancelado</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold text-muted">
+                        <i class="fas fa-calendar me-1"></i> Fecha
+                    </label>
+                    <input type="date" name="FiltroFecha" value="@Model.FiltroFecha"
+                           class="form-control" style="border-radius:10px; border-color:#f8bbd0;"
+                           onchange="this.form.submit()">
+                </div>
+                <div class="col-md-1">
+                    <a asp-page="Index" class="btn btn-outline-secondary w-100" style="border-radius:10px;" title="Limpiar filtros">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ===== TABLA DE COTIZACIONES ===== *@
+<div class="card border-0 shadow-sm" style="border-radius: 14px; overflow: hidden;">
+    <div class="card-body bg-white p-0">
+        @if (!Model.CotizacionesFiltradas.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x mb-3" style="color: #f8bbd0;"></i>
+                <h5 class="text-muted">Sin resultados</h5>
+                <p class="text-muted small">Ajusta los filtros o
+                    <a asp-page="Index" style="color: #e91e8c;">limpia la busqueda</a>.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-pink-light text-pink-dark">
+                        <tr>
+                            <th class="px-3 py-3" style="width: 50px;"></th>
+                            <th class="px-2 py-3" style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase; letter-spacing:.5px;">Cliente</th>
+                            <th style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase; letter-spacing:.5px;">Evento</th>
+                            <th style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase; letter-spacing:.5px;">Servicio</th>
+                            <th style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase; letter-spacing:.5px;">Fecha</th>
+                            <th style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase; letter-spacing:.5px;">Monto</th>
+                            <th style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase; letter-spacing:.5px;">Estado</th>
+                            <th style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase; letter-spacing:.5px;">Dias</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var coti in Model.CotizacionesFiltradas)
+                        {
+                            var rowClass = coti.EsUrgente ? "table-danger" : coti.EsProximo ? "table-warning" : "";
+                            <tr class="@rowClass" style="transition: background .2s;">
+                                <td class="px-3">
+                                    @if (!string.IsNullOrEmpty(coti.RutaImagen))
+                                    {
+                                        <img src="@coti.RutaImagen" alt="Ref" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px; border: 1px solid #f8bbd0;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 8px; border: 1px dashed #f8bbd0;">
+                                            <i class="fas fa-image text-muted small"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="px-2 fw-bold" style="color: var(--sugar-dark);">
+                                    <div class="d-flex flex-column">
+                                        <span>
+                                            @if (coti.EsUrgente) { <i class="fas fa-exclamation-triangle text-danger me-1" title="¡Urgente!"></i> }
+                                            else if (coti.EsProximo) { <i class="fas fa-clock text-warning me-1" title="Proximo"></i> }
+                                            @coti.NombreCliente
+                                        </span>
+                                        @if (!string.IsNullOrEmpty(coti.Telefono1))
+                                        {
+                                            <small class="text-muted fw-normal"><i class="fas fa-phone-alt me-1" style="font-size: 0.7rem;"></i>@coti.Telefono1</small>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="small text-muted">@coti.Evento</td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @if (coti.Detalles != null && coti.Detalles.Any())
+                                        {
+                                            @foreach (var d in coti.Detalles)
+                                            {
+                                                <span class="badge px-2 py-1" style="background: linear-gradient(90deg,#fce4ec,#f8bbd0); color: var(--pink-dark); font-size:.7rem;">
+                                                    <i class="@(d.Servicio?.Icono ?? "fas fa-tag") me-1"></i>@(d.Servicio?.Nombre ?? "Servicio")
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="badge px-2 py-1" style="background: linear-gradient(90deg,#fce4ec,#f8bbd0); color: var(--pink-dark); font-size:.7rem;">
+                                                @(coti.Servicio?.Nombre ?? "Sin Servicio")
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="small">@(coti.FechaEvento?.ToString("dd/MM/yyyy") ?? "N/A")</td>
+                                <td class="fw-bold" style="color:text-pink-dark;">$@(coti.Monto?.ToString("N2") ?? "0.00")</td>
+                                <td>
+                                    @switch (coti.Estado)
+                                    {
+                                        case "Confirmado":
+                                            <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Confirmado</span>
+                                            break;
+                                        case "Cancelado":
+                                            <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Cancelado</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-warning text-dark"><i class="fas fa-hourglass-half me-1"></i>Pendiente</span>
+                                            break;
+                                    }
+                                </td>
+                                <td class="small text-center">
+                                    @if (coti.DiasRestantes.HasValue)
+                                    {
+                                        if (coti.DiasRestantes < 0)
+                                        {
+                                            <span class="text-muted">Pasado</span>
+                                        }
+                                        else if (coti.DiasRestantes == 0)
+                                        {
+                                            <strong style="color:#e91e8c;">¡Hoy!</strong>
+                                        }
+                                        else
+                                        {
+                                            <span class="@(coti.EsProximo ? "fw-bold" : "")">@coti.DiasRestantes d</span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1 justify-content-end">
+                                        <a asp-page="VerChecklists" asp-route-id="@coti.Id" class="btn btn-sm" style="border-radius:8px; border: 1px solid #4caf50; color:#2e7d32;" title="Ver Checklists">
+                                            <i class="fas fa-list-check"></i>
+                                        </a>
+                                        <a asp-page="Editar" asp-route-id="@coti.Id" class="btn btn-sm" style="border-radius:8px; border: 1px solid #f8bbd0; color:text-pink-dark;" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @* Pie con totales *@
+            <div class="px-4 py-3 d-flex gap-4 flex-wrap" style="background:#fafafa; border-top:1px solid #f8bbd0;">
+                <span class="small text-muted">
+                    <i class="fas fa-money-bill-wave me-1"></i> Total:
+                    <strong style="color:text-pink-dark;">
+                        $@(Model.CotizacionesFiltradas.Sum(c => c.Monto ?? 0).ToString("N2")) MXN
+                    </strong>
+                </span>
+                <span class="small text-muted">
+                    <i class="fas fa-check-circle text-success me-1"></i> Confirmadas: <strong>@Model.CotizacionesFiltradas.Count(c => c.Estado == "Confirmado")</strong>
+                </span>
+                <span class="small text-muted">
+                    <i class="fas fa-hourglass-half text-warning me-1"></i> Pendientes: <strong>@Model.CotizacionesFiltradas.Count(c => c.Estado == "Pendiente")</strong>
+                </span>
+            </div>
+        }
+    </div>
+</div>

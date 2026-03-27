@@ -1,0 +1,85 @@
+@page
+@model SugarEveSystem.Pages.Inventario.Flores.EditarModel
+@{
+    ViewData["Title"] = "Editar Flor";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-pink text-white p-4 rounded-top-4">
+                <h3 class="mb-0"><i class="fas fa-edit me-2"></i> Editar Flor</h3>
+            </div>
+            <div class="card-body p-4">
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert alert-danger">@Model.ErrorMessage</div>
+                }
+
+                <form method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="FlorItem.Id" />
+                    <input type="hidden" asp-for="FlorDetalle.IdInventario" />
+                    <input type="hidden" asp-for="FlorItem.Foto" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Código</label>
+                            <input asp-for="FlorItem.Codigo" class="form-control rounded-3" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Variedad</label>
+                            <input asp-for="FlorDetalle.Variedad" class="form-control rounded-3" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Descripción</label>
+                            <textarea asp-for="FlorItem.Descripcion" class="form-control rounded-3" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Color</label>
+                            <input asp-for="FlorDetalle.Color" class="form-control rounded-3" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Tipo</label>
+                            <select asp-for="FlorDetalle.Tipo" class="form-select rounded-3">
+                                <option value="Natural">Natural</option>
+                                <option value="Artificial">Artificial</option>
+                                <option value="Preservada">Preservada</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Cantidad Stock</label>
+                            <input asp-for="FlorItem.Cantidad" type="number" class="form-control rounded-3" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Icono Representativo</label>
+                            <select asp-for="FlorItem.Icono" class="form-select rounded-3">
+                                <option value="fas fa-leaf">Hoja / Flor Simple</option>
+                                <option value="fas fa-fan">Ventilador (Pétalos)</option>
+                                <option value="fas fa-seedling">Brote</option>
+                                <option value="fas fa-spa">Loto / Spa</option>
+                                <option value="fas fa-tree">Árbol / Follaje</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold d-block">Imagen Actual</label>
+                            @if (!string.IsNullOrEmpty(Model.FlorItem.Foto))
+                            {
+                                <img src="@Model.FlorItem.Foto" class="img-thumbnail mb-2" style="max-height: 150px;" />
+                            }
+                            <input type="file" name="ImagenUpload" class="form-control rounded-3" accept="image/*" />
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-pink px-4 py-2 rounded-pill fw-bold">
+                            <i class="fas fa-save me-2"></i> Guardar Cambios
+                        </button>
+                        <a asp-page="./Index" class="btn btn-outline-secondary px-4 py-2 rounded-pill fw-bold">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,109 @@
+@page
+@model SugarEveSystem.Pages.Inventario.Globos.IndexModel
+@{
+    ViewData["Title"] = "Inventario de Globos";
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col-md-5">
+        <h2 class="text-pink fw-bold mb-0"><i class="fas fa-certificate me-2"></i> Inventario de Globos</h2>
+    </div>
+    <div class="col-md-4">
+        <form method="get" class="d-flex">
+            <div class="input-group">
+                <input type="text" name="SearchString" value="@Model.SearchString" class="form-control" placeholder="Buscar por código o nombre..." />
+                <button class="btn btn-pink" type="submit">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+    <div class="col-md-3 text-end">
+        <a asp-page="Crear" class="btn btn-pink"><i class="fas fa-plus me-2"></i> Nuevo Globo</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body bg-white rounded">
+        @if (Model.Globos == null)
+        {
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 text-muted">Cargando inventario desde la Base de Datos...</p>
+            </div>
+        }
+        else if (Model.Globos.Count == 0)
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">El inventario esta vacio</h4>
+                <p>Comienza agregando tus primeros globos.</p>
+            </div>
+        }
+        else
+        {
+            <table class="table table-hover align-middle">
+                <thead class="table-light text-pink">
+                    <tr>
+                        <th>Foto</th>
+                        <th>Codigo</th>
+                        <th>Descripcion</th>
+                        <th>Color</th>
+                        <th>Tamaño</th>
+                        <th>Marca</th>
+                        <th>Cantidad</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Globos)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.InventarioItem?.Foto))
+                                {
+                                    <img src="@item.InventarioItem.Foto" alt="Foto" style="max-width: 50px; max-height: 50px; border-radius: 5px;" />
+                                }
+                                else if (!string.IsNullOrEmpty(item.InventarioItem?.Icono))
+                                {
+                                    <div style="width: 50px; height: 50px; background-color: var(--pink-light); border-radius: 5px;" class="d-flex align-items-center justify-content-center text-pink fs-4"><i class="@item.InventarioItem.Icono"></i></div>
+                                }
+                                else
+                                {
+                                    <div style="width: 50px; height: 50px; background-color: var(--pink-light); border-radius: 5px;" class="d-flex align-items-center justify-content-center text-pink"><i class="fas fa-certificate"></i></div>
+                                }
+                            </td>
+                            <td><span class="badge bg-secondary">@item.InventarioItem?.Codigo</span></td>
+                            <td>@item.InventarioItem?.Descripcion</td>
+                            <td>@item.Color</td>
+                            <td>@item.Tamano</td>
+                            <td>@item.Marca</td>
+                            <td>
+                                <h4>
+                                    <span class="badge @(item.InventarioItem?.Cantidad > 0 ? "bg-success" : "bg-danger")">
+                                        @item.InventarioItem?.Cantidad
+                                    </span>
+                                </h4>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a asp-page="./Editar" asp-route-id="@item.IdInventario" class="btn btn-sm btn-outline-pink" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="post" asp-page-handler="Eliminar" asp-route-id="@item.IdInventario" class="d-inline"
+                                          onsubmit="return confirm('¿Estás seguro de que deseas eliminar este artículo permanentemente?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

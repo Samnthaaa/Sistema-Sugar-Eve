@@ -1,0 +1,172 @@
+@using SugarEveSystem.Models
+@model (List<Checklist> Servicios, List<Cotizacion> Cotizaciones, List<Cotizacion> ProximosEventos, string Titulo, string Icono, string Descripcion, string TipoServicio)
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold mb-0 d-flex align-items-center" style="color: var(--sugar-dark);">
+            <img src="~/images/Logo_SugarEve.jpg" alt="Sugar Eve" style="height: 45px; width: 45px; object-fit: cover; border-radius: 50%;" class="me-3 shadow-sm border border-white" />
+            @Model.Titulo
+        </h2>
+        <p class="text-muted small mb-0">@Model.Descripcion</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Cotizaciones/Crear" asp-route-tipo="@Model.TipoServicio" class="btn btn-pink fw-bold px-4 py-2" style="border-radius: 10px;">
+            <i class="fas fa-file-invoice-dollar me-1"></i> Nueva Cotización
+        </a>
+    </div>
+</div>
+
+@if (Model.ProximosEventos.Any())
+{
+    <div class="alert border-0 shadow-sm mb-4 bg-pink-light" style="border-left: 5px solid var(--pink); border-radius: 10px;">
+        <h5 class="fw-bold text-pink-dark"><i class="fas fa-calendar-check me-2"></i>Eventos de esta Semana</h5>
+        <div class="row g-3">
+            @foreach (var coti in Model.ProximosEventos)
+            {
+                <div class="col-md-4">
+                    <a asp-page="/Cotizaciones/VerChecklists" asp-route-id="@coti.Id" 
+                       class="d-block p-2 text-decoration-none bg-white rounded shadow-sm border border-pink-100 hover-shadow" 
+                       style="transition: 0.3s;">
+                        <div class="d-flex justify-content-between">
+                            <strong class="text-pink-dark">@coti.NombreCliente</strong>
+                            <span class="badge bg-pink">@coti.FechaEvento?.ToString("ddd dd")</span>
+                        </div>
+                        <div class="small text-muted">
+                            <i class="far fa-clock me-1"></i> @(coti.Detalles.FirstOrDefault(d => d.Servicio?.Nombre.Contains(Model.TipoServicio) == true || d.Servicio?.Nombre.Replace(" ", "").Contains(Model.TipoServicio) == true)?.HoraEvento ?? "Por definir")
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 14px; overflow: hidden;">
+    <div class="card-header bg-white border-bottom py-3">
+        <h5 class="fw-bold mb-0" style="color: var(--sugar-dark);"><i class="fas fa-history me-2 text-primary"></i>Todas las Cotizaciones</h5>
+    </div>
+    @if (!Model.Cotizaciones.Any())
+    {
+        <div class="text-center py-5 bg-white">
+            <i class="fas fa-file-invoice-dollar fa-3x mb-3 text-pink-light opacity-50"></i>
+            <h5 class="text-muted">No hay cotizaciones de @Model.Titulo</h5>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive bg-white">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-pink-light">
+                    <tr>
+                        <th class="px-4 py-3" style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase;">Cliente</th>
+                        <th style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase;">Evento</th>
+                        <th style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase;">Fecha</th>
+                        <th style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase;">Monto</th>
+                        <th style="color: var(--sugar-dark); font-size:.8rem; text-transform:uppercase;">Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var coti in Model.Cotizaciones.OrderByDescending(c => c.FechaEvento))
+                    {
+                        <tr>
+                            <td class="px-4 fw-bold" style="color: var(--sugar-dark);">@coti.NombreCliente</td>
+                            <td class="small text-muted">@coti.Evento</td>
+                            <td class="small fw-medium">@(coti.FechaEvento?.ToString("dd/MM/yyyy") ?? "-")</td>
+                            <td class="fw-bold" style="color:#ad1457;">$@(coti.Monto?.ToString("N2") ?? "0.00")</td>
+                            <td>
+                                @if (coti.Estado == "Confirmado") { <span class="badge bg-success">Confirmado</span> }
+                                else if (coti.Estado == "Cancelado") { <span class="badge bg-danger">Cancelado</span> }
+                                else { <span class="badge bg-warning text-dark">Pendiente</span> }
+                            </td>
+                            <td>
+                                <a asp-page="/Cotizaciones/VerChecklists" asp-route-id="@coti.Id" class="btn btn-sm btn-outline-pink rounded-pill">
+                                    <i class="fas fa-clipboard-list me-1"></i>Checklist
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- SECCION DE CHECKLIST Y EXTRAS -->
+<div class="row g-4 mt-2">
+    <!-- Checklist de Plantilla (Predeterminados) -->
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm" style="border-radius: 14px;">
+            <div class="card-header border-0 fw-bold d-flex align-items-center justify-content-between bg-pink-light">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-clipboard-list text-pink"></i>
+                    <span class="text-pink-dark">Ítems Predeterminados de la Plantilla</span>
+                </div>
+                <button class="btn btn-sm btn-pink rounded-pill" data-bs-toggle="collapse" data-bs-target="#addItemForm">
+                    <i class="fas fa-plus me-1"></i>Administrar
+                </button>
+            </div>
+            <div class="card-body bg-white">
+                <div class="collapse mb-4" id="addItemForm">
+                    <div class="p-3 bg-light rounded shadow-sm border">
+                        <h6 class="fw-bold mb-3"><i class="fas fa-plus-circle me-1 text-pink"></i>Nuevo Ítem para la Plantilla</h6>
+                        <form method="post" asp-page-handler="AgregarItemBase">
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <input type="text" name="nombre" class="form-control" placeholder="Nombre del ítem (ej. Máquina)" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" name="categoria" class="form-control" placeholder="Categoría (ej. EQUIPO)">
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-pink w-100" type="submit">Agregar</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                @if (!Model.Servicios.Any())
+                {
+                    <div class="text-center py-4">
+                        <p class="text-muted italic">No hay tareas predeterminadas. Agrégalas usando el botón "Administrar".</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                    @foreach (var group in Model.Servicios.GroupBy(s => s.Categoria ?? "GENERAL"))
+                    {
+                        <div class="col-md-4 mb-4">
+                            <h6 class="fw-bold text-uppercase small mb-2 border-bottom pb-1" style="color: #ad1457;">
+                                @group.Key
+                            </h6>
+                            <div class="d-flex flex-column gap-1">
+                                @foreach (var item in group)
+                                {
+                                    <div class="d-flex justify-content-between align-items-center p-2 bg-light rounded hover-pink" style="transition: 0.2s;">
+                                        <span class="small"><i class="fas fa-check-circle me-2 text-pink-light"></i>@item.Nombre</span>
+                                        <form method="post" asp-page-handler="EliminarItemBase" asp-route-itemId="@item.Id" onsubmit="return confirm('¿Eliminar este ítem de la plantilla?');">
+                                            <button type="submit" class="btn btn-link text-danger p-0 border-0"><i class="fas fa-trash-alt small"></i></button>
+                                        </form>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-pink-dark { color: var(--pink-dark) !important; }
+    .text-pink-light { color: var(--sugar-primary-light) !important; }
+    .bg-pink-light { background-color: var(--pink-light) !important; }
+    .btn-outline-pink { border-color: var(--pink); color: var(--pink-dark); }
+    .btn-outline-pink:hover { background-color: var(--pink-light); color: var(--pink-dark); }
+    .hover-shadow:hover { box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; transform: translateY(-2px); }
+    .hover-pink:hover { background-color: var(--pink-light) !important; opacity: 0.9; }
+</style>

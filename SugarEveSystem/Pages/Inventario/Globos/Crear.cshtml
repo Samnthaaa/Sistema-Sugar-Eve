@@ -1,0 +1,93 @@
+@page
+@model SugarEveSystem.Pages.Inventario.Globos.CrearModel
+@{
+    ViewData["Title"] = "Nuevo Globo";
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h2 class="text-pink fw-bold"><i class="fas fa-plus-circle me-2"></i> Nuevo Globo</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-page="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i> Volver a Globos</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm w-75 mx-auto">
+    <div class="card-header bg-pink text-white fw-bold">
+        Completar Datos del Nuevo Globo
+    </div>
+    <div class="card-body bg-white rounded-bottom">
+        
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">@Model.ErrorMessage</div>
+        }
+
+        <form method="post" enctype="multipart/form-data">
+            <h5 class="text-pink border-bottom pb-2">Datos Generales</h5>
+            <div class="mb-3">
+                <label asp-for="BaseItem.Codigo" class="form-label text-pink fw-bold">Codigo Unico/Barras</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-pink"><i class="fas fa-barcode"></i></span>
+                    <input asp-for="BaseItem.Codigo" class="form-control" required placeholder="Ej. G-001 o Codigo de Barras" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BaseItem.Descripcion" class="form-label text-pink fw-bold">Descripcion General</label>
+                <input asp-for="BaseItem.Descripcion" class="form-control" required placeholder="Ej. Globo Metalico Estrella 18 Pulgadas" />
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BaseItem.Cantidad" class="form-label text-pink fw-bold">Cantidad Disponible</label>
+                    <input asp-for="BaseItem.Cantidad" class="form-control" type="number" min="0" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ImagenUpload" class="form-label text-pink fw-bold">Fotografia (PC/Tablet)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-pink"><i class="fas fa-camera"></i></span>
+                        <input asp-for="ImagenUpload" class="form-control" type="file" accept="image/*" />
+                    </div>
+                    <small class="text-muted">Selecciona una imagen desde tu dispositivo.</small>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BaseItem.Icono" class="form-label text-pink fw-bold">Icono (Si no hay foto)</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-pink"><i class="fas fa-icons"></i></span>
+                    <select asp-for="BaseItem.Icono" class="form-select">
+                        <option value="fas fa-certificate">Círculo / Globo</option>
+                        <option value="fas fa-bullseye">Diana / Globo Redondo</option>
+                        <option value="fas fa-star">Estrella</option>
+                        <option value="fas fa-heart">Corazón</option>
+                        <option value="fas fa-cloud">Nube / Agrupación</option>
+                    </select>
+                </div>
+            </div>
+
+            <h5 class="text-pink border-bottom pb-2 mt-4">Detalles del Globo</h5>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="GloboDetalle.Color" class="form-label text-pink fw-bold">Color</label>
+                    <input asp-for="GloboDetalle.Color" class="form-control" placeholder="Rosa, Dorado, etc." />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="GloboDetalle.Tamano" class="form-label text-pink fw-bold">Tamaño</label>
+                    <input asp-for="GloboDetalle.Tamano" class="form-control" placeholder="18 pulgadas, 5, etc." />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="GloboDetalle.Marca" class="form-label text-pink fw-bold">Marca</label>
+                    <input asp-for="GloboDetalle.Marca" class="form-control" placeholder="Qualatex, Sempertex..." />
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-pink btn-lg w-50">Guardar Globo <i class="fas fa-save ms-2"></i></button>
+            </div>
+        </form>
+    </div>
+</div>

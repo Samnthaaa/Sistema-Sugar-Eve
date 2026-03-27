@@ -1,0 +1,74 @@
+@using SugarEveSystem.ViewComponents
+@model NotificationViewModel
+
+<div class="dropdown">
+    <a href="#" class="text-muted small me-3 position-relative dropdown-toggle no-caret" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-bell fs-5"></i>
+        @if (Model.NewCount > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-pink" style="font-size: 0.6rem;">
+                @Model.NewCount
+            </span>
+        }
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 py-0 overflow-hidden" aria-labelledby="notificationDropdown" style="width: 320px; border-radius: 15px;">
+        <li class="bg-pink-light p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold text-pink-dark"><i class="fas fa-calendar-check me-2"></i> Próximos Eventos</h6>
+                <span class="badge bg-white text-pink rounded-pill">@Model.UpcomingEvents.Count</span>
+            </div>
+        </li>
+        <div style="max-height: 350px; overflow-y: auto;">
+            @if (!Model.UpcomingEvents.Any())
+            {
+                <li class="p-4 text-center text-muted">
+                    <i class="fas fa-calendar-day d-block mb-2 fs-3 opacity-50"></i>
+                    <p class="mb-0 small">No hay eventos próximos en los siguientes 7 días.</p>
+                </li>
+            }
+            else
+            {
+                @foreach (var ev in Model.UpcomingEvents)
+                {
+                    var isNew = !Model.SeenIds.Contains(ev.Id);
+                    <li class="border-bottom p-3 notification-item @(isNew ? "bg-light" : "")" style="transition: background 0.2s;">
+                        <a href="/Cotizaciones/VerChecklists?id=@ev.Id" class="text-decoration-none text-dark d-block" onclick="markAsSeen(@ev.Id)">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <span class="fw-bold small text-pink-dark text-truncate" style="max-width: 180px;">@ev.NombreCliente</span>
+                                <span class="badge @(isNew ? "bg-pink" : "bg-light text-muted") rounded-pill" style="font-size: 0.65rem;">
+                                    @(isNew ? "Nuevo" : "Visto")
+                                </span>
+                            </div>
+                            <div class="small text-muted mb-1">
+                                <i class="far fa-calendar-alt me-1"></i> @ev.FechaEvento?.ToString("dd/MM/yyyy")
+                            </div>
+                            <div class="small text-truncate">
+                                <i class="fas fa-map-marker-alt me-1 opacity-50"></i> @ev.Evento
+                            </div>
+                        </a>
+                    </li>
+                }
+            }
+        </div>
+        <li class="p-2 bg-light text-center">
+            <a asp-page="/Cotizaciones/Index" class="small text-decoration-none text-pink-dark fw-bold">Ver todas la cotizaciones</a>
+        </li>
+    </ul>
+</div>
+
+<script>
+    function markAsSeen(id) {
+        // Enviar peticion silenciosa para marcar como visto
+        fetch('/Index?handler=MarkNotificationSeen&cotizacionId=' + id, {
+            method: 'POST',
+            headers: {
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            }
+        });
+    }
+</script>
+
+<style>
+    .no-caret::after { display: none !important; }
+    .notification-item:hover { background-color: var(--pink-light) !important; }
+</style>
